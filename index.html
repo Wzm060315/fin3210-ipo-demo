@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="比较 IPO 上市首日午间至三个收盘时点的涨跌方向和收益区间。">
+  <title>IPO 午间预测</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="model-data.js"></script>
+  <script defer src="forecast.js"></script>
+  <script defer src="models/weights.js"></script>
+  <script defer src="offline-assets.js"></script>
+  <script defer src="input-models.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<noscript>请把演示网页保存到电脑，用 Edge 或 Chrome 打开并启用 JavaScript。</noscript>
+<header class="top">
+  <div class="shell top-inner">
+    <span class="brand">FIN3210</span>
+    <span class="top-note">金融科技理论与实践</span>
+  </div>
+</header>
+<main class="shell">
+  <section class="intro" aria-labelledby="page-title">
+    <div>
+      <h1 id="page-title">IPO 午间预测</h1>
+      <p>敲钟照片和上市前新闻，能改善午间的收益预测吗？</p>
+    </div>
+    <dl class="sample-stat"><dt>研究样本</dt><dd>2025–2026</dd><dd class="sample-caption">166 家上市公司</dd></dl>
+  </section>
+  <div class="layout">
+    <section class="panel inputs" aria-labelledby="input-title">
+      <h2 id="input-title">分析对象</h2>
+      <div class="segmented" aria-label="输入方式">
+        <button type="button" data-mode="history" aria-pressed="true">历史案例</button>
+        <button type="button" data-mode="upload" aria-pressed="false">录入新案例</button>
+      </div>
+      <label class="field" for="company">IPO 公司</label>
+      <select id="company"></select>
+      <div id="history-view">
+        <div id="examples" class="examples" aria-label="选一个历史案例"></div>
+        <img id="case-image" alt="所选公司的上市仪式照片" hidden>
+        <p class="photo-empty" id="photo-empty" hidden>该案例已收录表情分，可直接查看预测。</p>
+        <p class="input-detail" id="case-details"></p>
+      </div>
+      <form id="upload-form" hidden>
+        <fieldset id="custom-finance" hidden>
+          <legend>盘中金融数据</legend>
+          <label class="field" for="custom-name">证券简称</label><input id="custom-name" type="text" maxlength="30">
+          <div class="manual-grid">
+            <label>发行价（元）<input id="custom-issue" type="number" min="0.01" step="any"></label>
+            <label>午间成交价（元）<input id="custom-noon" type="number" min="0.01" step="any"></label>
+            <label>发行总额（元）<input id="custom-gross" type="number" min="1" step="any"></label>
+            <label>上市前 5 日大盘涨跌（%）<input id="custom-market" type="number" step="any"></label>
+          </div>
+        </fieldset>
+        <details id="model-file-panel" hidden>
+          <summary>用照片和新闻自动评分</summary>
+          <label class="field" for="model-file">选择随演示提供的模型文件（.bin）</label>
+          <input id="model-file" type="file" accept=".bin">
+          <p id="model-file-status" class="input-detail" role="status"></p>
+        </details>
+        <div id="automatic-fields">
+          <label class="field" for="photo">敲钟照片</label>
+          <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+          <div id="preview" hidden><img id="preview-image" alt="待分析的照片"><div id="face-boxes"></div></div>
+          <label class="field" for="news">上市前新闻</label>
+          <textarea id="news" rows="4" maxlength="12000" placeholder="多篇新闻可以用空行分开"></textarea>
+        </div>
+        <details id="manual">
+          <summary>使用已有分析分数</summary>
+          <div class="manual-grid">
+            <label>照片表情分<input id="face-score" type="number" min="-1" max="1" step="any" placeholder="-1 至 +1"></label>
+            <label>新闻语调分<input id="news-score" type="number" min="-1" max="1" step="any" placeholder="-1 至 +1"></label>
+          </div>
+        </details>
+        <button id="run" class="primary" type="submit">计算收益区间</button>
+        <p id="state" role="status" aria-live="polite"></p>
+      </form>
+      <section class="factor-section" aria-labelledby="factor-title">
+        <h3 id="factor-title">模型因子</h3>
+        <div id="factor-list"></div>
+      </section>
+    </section>
+    <section class="results" aria-labelledby="result-title">
+      <div class="panel results-inner">
+        <div class="results-head">
+          <div><h2 id="result-title">方向与收益区间</h2><p id="reference"></p></div>
+          <button id="reveal" class="secondary" type="button" aria-pressed="false">查看实际收益</button>
+        </div>
+        <div class="model-options segmented" aria-label="选择模型">
+          <button type="button" data-model="finance" aria-pressed="true">仅金融</button>
+          <button type="button" data-model="photo" aria-pressed="false">金融＋照片</button>
+          <button type="button" data-model="full" aria-pressed="false">金融＋照片＋新闻</button>
+        </div>
+        <div id="cards" class="cards"></div>
+        <p class="method">收益以上市首日 11:30 的成交价为基准。横线是预测区间，圆点是中心估计。</p>
+      </div>
+      <section class="panel backtest" aria-labelledby="back-title">
+        <div class="back-head"><h2 id="back-title">历史检验</h2><span>31 家留出样本</span></div>
+        <div class="table-scroll">
+          <table><caption>平均绝对误差（百分点）</caption>
+          <thead><tr><th scope="col">模型</th><th scope="col">T+0</th><th scope="col">T+1</th><th scope="col">T+5</th></tr></thead>
+          <tbody id="metrics"></tbody></table>
+        </div>
+      </section>
+    </section>
+  </div>
+  <footer class="site-footer">FIN3210 期末项目</footer>
+</main>
+</body>
+</html>

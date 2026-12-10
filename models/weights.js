@@ -1,0 +1,2 @@
+globalThis.FINANCE_WEIGHTS = ["finance-0.bin", "finance-1.bin", "finance-2.bin", "finance-3.bin", "finance-4.bin", "finance-5.bin", "finance-6.bin", "finance-7.bin", "finance-8.bin", "finance-9.bin", "finance-10.bin", "finance-11.bin", "finance-12.bin"];
+globalThis.EXPRESSION_WEIGHTS = ["expression-0.bin", "expression-1.bin", "expression-2.bin", "expression-3.bin", "expression-4.bin", "expression-5.bin", "expression-6.bin", "expression-7.bin", "expression-8.bin", "expression-9.bin", "expression-10.bin"];
