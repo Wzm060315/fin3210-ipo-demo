@@ -6,7 +6,7 @@ const labels = {finance:"仅金融",photo:"金融＋照片",full:"金融＋照�
 const horizons = [
   ["T+0","首日收盘"],
   ["T+1","下一交易日收盘"],
-  ["T+5","上市后第 5 个交易日"]
+  ["T+5","第 5 个交易日"]
 ];
 let mode = "history";
 let model = "finance";
@@ -93,7 +93,7 @@ function setMode(next) {
 function createCard(index,result,item,scale) {
   const [id,sub]=horizons[index];
   const card=element("article",undefined,"card");
-  const period=element("h3",undefined,"period");
+  const period=element("h4",undefined,"period");
   period.append(element("span",id,"period-code"),element("span",sub,"period-name"));
   const heading=element("div",undefined,"period-heading");
   heading.append(period,element("p",dateFormat(item.k[index]),"date"));
@@ -106,6 +106,7 @@ function createCard(index,result,item,scale) {
   range.append(element("span",percent(result.lower)),element("span","至","range-divider"),element("span",percent(result.upper)));
   const summary=element("div",undefined,"period-result");
   summary.append(range,element("span",directions[result.direction],"signal "+result.direction));
+  card.dataset.direction=result.direction;
   const pos=value=>50+50*value/scale;
   const track=element("div",undefined,"track");
   track.setAttribute("aria-hidden","true");
@@ -115,6 +116,12 @@ function createCard(index,result,item,scale) {
   const dot=element("span",undefined,"dot");
   dot.style.left=pos(result.estimate)+"%";
   track.append(span,element("span",undefined,"zero"),dot);
+  if (visibleActual && mode==="history") {
+    const actualPin=element("span",undefined,"actual-pin");
+    actualPin.style.left=pos(item.target[index])+"%";
+    track.append(actualPin);
+    summary.append(element("p","实际 "+percent(item.target[index]),"actual"));
+  }
   const centerDirection=result.estimate>0?"偏涨":result.estimate<0?"偏跌":"持平";
   const axis=element("div",undefined,"axis");
   axis.setAttribute("aria-hidden","true");
@@ -125,7 +132,6 @@ function createCard(index,result,item,scale) {
   const plot=element("div",undefined,"plot");
   plot.append(track,axis,estimate);
   card.append(plot,summary);
-  if (visibleActual && mode==="history") summary.append(element("p","实际 "+percent(item.target[index]),"actual"));
   return card;
 }
 function render() {
@@ -140,6 +146,7 @@ function render() {
   $("reveal").hidden=!usingArchived;
   $("reveal").textContent=visibleActual?"隐藏实际收益":"查看实际收益";
   $("reveal").setAttribute("aria-pressed",String(visibleActual));
+  $("actual-key").hidden=!visibleActual || !usingArchived;
   $("reference").textContent=item.name+(Number.isFinite(item.noon)?" · 午间基准 ¥"+item.noon.toFixed(2):" · 等待金融数据");
   $("case-details").textContent=usingArchived?item.date+" 上市 · "+item.counts[0]+" 张有效照片 · "+item.counts[2]+" 篇新闻 · "+item.part:"";
   const image=data.images[item.id];
@@ -153,7 +160,8 @@ function render() {
   });
   const isReady=available[model]&&(usingArchived||analysis);
   const results=horizons.map(([h])=>isReady?forecastInterval(data.models[model][h],values):null);
-  const extent=Math.max(.1,...results.filter(Boolean).flatMap(r=>[Math.abs(r.lower),Math.abs(r.upper),Math.abs(r.estimate)]));
+  const observed=visibleActual&&usingArchived?item.target.map(Math.abs):[];
+  const extent=Math.max(.1,...observed,...results.filter(Boolean).flatMap(r=>[Math.abs(r.lower),Math.abs(r.upper),Math.abs(r.estimate)]));
   const scale=Math.ceil((extent+.02)*10)/10;
   $("cards").replaceChildren(...results.map((result,i)=>createCard(i,result,item,scale)));
   const dl=element("dl",undefined,"factors");
@@ -178,6 +186,8 @@ function drawBoxes() {
   }
 }
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+document.querySelector("[data-open-history]").addEventListener("click",()=>setMode("history"));
+document.querySelector("[data-open-upload]").addEventListener("click",()=>setMode("upload"));
 document.querySelectorAll("[data-model]").forEach(b=>b.addEventListener("click",()=>{ model=b.dataset.model;render(); }));
 $("company").addEventListener("change",changeCompany);
 $("reveal").addEventListener("click",()=>{ visibleActual=!visibleActual;render(); });

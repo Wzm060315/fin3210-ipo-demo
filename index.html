@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="比较 IPO 上市首日午间至三个收盘时点的涨跌方向和收益区间。">
-  <title>IPO 午间预测</title>
+  <title>IPO 午间研究｜FIN3210</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="model-data.js"></script>
   <script defer src="forecast.js"></script>
@@ -15,23 +15,39 @@
 </head>
 <body>
 <noscript>请把演示网页保存到电脑，用 Edge 或 Chrome 打开并启用 JavaScript。</noscript>
+<a class="skip-link" href="#workspace">跳到预测工作台</a>
 <header class="top">
   <div class="shell top-inner">
-    <span class="brand">FIN3210</span>
-    <span class="top-note">金融科技理论与实践</span>
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>IPO 午间研究 <small>FIN3210</small></span></a>
+    <nav aria-label="页面导航"><a href="#workspace">预测工作台</a><a href="#backtest">研究方法</a></nav>
   </div>
 </header>
-<main class="shell">
+<main class="shell" id="top">
   <section class="intro" aria-labelledby="page-title">
-    <div>
-      <h1 id="page-title">IPO 午间预测</h1>
-      <p>敲钟照片和上市前新闻，能改善午间的收益预测吗？</p>
+    <div class="intro-copy">
+      <p class="intro-caption">金融科技理论与实践 · 课程研究</p>
+      <h1 id="page-title"><span>IPO</span><br>午间研究</h1>
+      <p class="intro-question">敲钟照片和上市前新闻，能改善 IPO 午间的收益预测吗？</p>
+      <div class="intro-actions">
+        <a class="hero-action" href="#workspace" data-open-history>打开历史案例</a>
+        <a class="hero-link" href="#workspace" data-open-upload>录入新案例</a>
+      </div>
+      <dl class="sample-stat">
+        <div><dt>研究样本</dt><dd>166 <span>家</span></dd></div>
+        <div><dt>预测基准</dt><dd>11:30</dd></div>
+        <div><dt>观察时点</dt><dd>T+0 / T+1 / T+5</dd></div>
+      </dl>
     </div>
-    <dl class="sample-stat"><dt>研究样本</dt><dd>2025–2026</dd><dd class="sample-caption">166 家上市公司</dd></dl>
+    <figure class="hero-photo">
+      <img src="cases/220-001248.SZ.jpg" width="1267" height="845" alt="华润新能源上市仪式，参会者在交易所敲钟台两侧列队" fetchpriority="high">
+      <figcaption><span>华润新能源 <small>001248.SZ</small></span><time datetime="2026-07-02">2026.07.02</time></figcaption>
+    </figure>
   </section>
-  <div class="layout">
+  <section class="workroom" id="workspace" aria-labelledby="workspace-title" tabindex="-1">
+    <div class="section-heading"><h2 id="workspace-title">预测工作台</h2><span>样本期 2025–2026</span></div>
+    <div class="layout">
     <section class="panel inputs" aria-labelledby="input-title">
-      <h2 id="input-title">分析对象</h2>
+      <h3 id="input-title">分析对象</h3>
       <div class="segmented" aria-label="输入方式">
         <button type="button" data-mode="history" aria-pressed="true">历史案例</button>
         <button type="button" data-mode="upload" aria-pressed="false">录入新案例</button>
@@ -40,7 +56,7 @@
       <select id="company"></select>
       <div id="history-view">
         <div id="examples" class="examples" aria-label="选一个历史案例"></div>
-        <img id="case-image" alt="所选公司的上市仪式照片" hidden>
+        <img id="case-image" alt="所选公司的上市仪式照片" decoding="async" hidden>
         <p class="photo-empty" id="photo-empty" hidden>该案例已收录表情分，可直接查看预测。</p>
         <p class="input-detail" id="case-details"></p>
       </div>
@@ -78,15 +94,11 @@
         <button id="run" class="primary" type="submit">计算收益区间</button>
         <p id="state" role="status" aria-live="polite"></p>
       </form>
-      <section class="factor-section" aria-labelledby="factor-title">
-        <h3 id="factor-title">模型因子</h3>
-        <div id="factor-list"></div>
-      </section>
     </section>
     <section class="results" aria-labelledby="result-title">
       <div class="panel results-inner">
         <div class="results-head">
-          <div><h2 id="result-title">方向与收益区间</h2><p id="reference"></p></div>
+          <div><h3 id="result-title">方向与收益区间</h3><p id="reference"></p></div>
           <button id="reveal" class="secondary" type="button" aria-pressed="false">查看实际收益</button>
         </div>
         <div class="model-options segmented" aria-label="选择模型">
@@ -95,19 +107,35 @@
           <button type="button" data-model="full" aria-pressed="false">金融＋照片＋新闻</button>
         </div>
         <div id="cards" class="cards"></div>
-        <p class="method">收益以上市首日 11:30 的成交价为基准。横线是预测区间，圆点是中心估计。</p>
+        <div class="result-caption">
+          <span class="key-band">预测区间</span><span class="key-estimate">中心估计</span><span id="actual-key" class="key-actual" hidden>实际收益</span>
+          <p>收益基准为上市首日 11:30 的成交价。</p>
+        </div>
+        <section class="factor-section" aria-labelledby="factor-title">
+          <h4 id="factor-title">模型因子</h4>
+          <div id="factor-list"></div>
+        </section>
       </div>
-      <section class="panel backtest" aria-labelledby="back-title">
-        <div class="back-head"><h2 id="back-title">历史检验</h2><span>31 家留出样本</span></div>
+    </section>
+    </div>
+  </section>
+  <section class="backtest" id="backtest" aria-labelledby="back-title">
+    <div class="back-head">
+      <h2 id="back-title">历史检验</h2>
+      <p><strong>166 家</strong>完整样本，取末段 <strong>31 家</strong>比较样本外误差。三个时点的最低平均误差均来自金融基线。</p>
+      <details class="study-method">
+        <summary>查看研究方法</summary>
+        <p>每组采用标准化岭回归。按上市日期划分 84 家训练、47 家校准、31 家测试，另有 4 家跨窗口样本留出。预测区间宽度由校准集的误差确定。</p>
+        <p>照片采用人脸表情分的等权平均，部分照片尚未核实是否在午间前公开。新闻按上市首日 09:15 截止。</p>
+      </details>
+    </div>
         <div class="table-scroll">
           <table><caption>平均绝对误差（百分点）</caption>
           <thead><tr><th scope="col">模型</th><th scope="col">T+0</th><th scope="col">T+1</th><th scope="col">T+5</th></tr></thead>
           <tbody id="metrics"></tbody></table>
         </div>
-      </section>
-    </section>
-  </div>
-  <footer class="site-footer">FIN3210 期末项目</footer>
+  </section>
+  <footer class="site-footer"><span>FIN3210 期末项目</span><span>课程研究演示</span></footer>
 </main>
 </body>
 </html>
