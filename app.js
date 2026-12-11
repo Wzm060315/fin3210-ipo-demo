@@ -193,6 +193,12 @@ function render() {
   $("history-view").hidden=!usingArchived;
   $("upload-form").hidden=usingArchived;
   $("custom-finance").hidden=item.id!=="custom";
+  const hasPhotoScore=!usingArchived&&Number.isFinite(analysis?.photo);
+  $("photo-result").hidden=!hasPhotoScore;
+  if(hasPhotoScore){
+    $("photo-result-score").textContent=analysis.photo.toFixed(3);
+    $("photo-result-note").textContent=available.finance?t("可用金融＋照片模型"):t("补齐金融数据后即可查看收益预测");
+  }
   $("reveal").hidden=!usingArchived;
   $("reveal").textContent=t(visibleActual?"隐藏实际收益":"查看实际收益");
   $("reveal").setAttribute("aria-pressed",String(visibleActual));
@@ -203,7 +209,7 @@ function render() {
     item.date+" listing · "+item.counts[0]+" photo(s) · "+item.counts[2]+" article(s) · "+t(item.part)
   ):"";
   const image=data.images[item.id];
-  $("case-image").hidden=!image;
+  $("case-photo-trigger").hidden=!image;
   $("photo-empty").hidden=!!image;
   if (image && $("case-image").getAttribute("src")!==image) $("case-image").setAttribute("src",image);
   for(const b of $("examples").children) b.setAttribute("aria-pressed",String(b.dataset.company===item.id));
@@ -240,7 +246,10 @@ function drawBoxes() {
 }
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
 document.querySelector("[data-open-history]").addEventListener("click",()=>setMode("history"));
-document.querySelector("[data-open-upload]").addEventListener("click",()=>setMode("upload"));
+document.querySelector("[data-open-upload]").addEventListener("click",()=>{
+  $("company").value="custom";
+  setMode("upload");
+});
 document.querySelectorAll("[data-model]").forEach(b=>b.addEventListener("click",()=>{ model=b.dataset.model;render(); }));
 $("company").addEventListener("change",()=>{ filterCases(); changeCompany(); });
 $("reveal").addEventListener("click",()=>{ visibleActual=!visibleActual;render(); });
@@ -255,9 +264,20 @@ $("photo").addEventListener("change",()=>{
   }
 });
 $("news").addEventListener("input",()=>{ if(analysis||$("run").disabled) changeCompany(); });
-for(const id of ["custom-name","custom-issue","custom-noon","custom-gross","custom-market","face-score","news-score"]) $(id).addEventListener("input",()=>{if(analysis||$("run").disabled) changeCompany();else render();});
+for(const id of ["face-score","news-score"]) $(id).addEventListener("input",()=>{if(analysis||$("run").disabled) changeCompany();else render();});
+for(const id of ["custom-name","custom-issue","custom-noon","custom-gross","custom-market"]) $(id).addEventListener("input",render);
 window.addEventListener("resize",drawBoxes);
 $("preview-image").addEventListener("load",drawBoxes);
+const photoDialog=$("photo-dialog");
+document.querySelectorAll("[data-enlarge]").forEach(button=>button.addEventListener("click",()=>{
+  const source=$(button.dataset.enlarge);
+  if(!source.currentSrc) return;
+  $("enlarged-photo").src=source.currentSrc;
+  $("enlarged-photo").alt=source.alt;
+  photoDialog.showModal();
+}));
+photoDialog.addEventListener("click",event=>{if(event.target===photoDialog) photoDialog.close();});
+photoDialog.addEventListener("close",()=>{$("enlarged-photo").removeAttribute("src");});
 
 if (globalThis.IPO_PORTABLE) {
   $("model-file-panel").hidden=false;
@@ -282,9 +302,12 @@ if (globalThis.IPO_PORTABLE) {
 $("upload-form").addEventListener("submit",async event=>{
   event.preventDefault();
   const item=current();
-  if(!item.inputs.slice(2).every(Number.isFinite)) {showStatus("请先填写三项金融因子。",true);return;}
   const file=$("photo").files[0], news=$("news").value.trim();
   const manualFace=$("face-score").value.trim(), manualNews=$("news-score").value.trim();
+  if(!item.inputs.slice(2).every(Number.isFinite)&&!file&&!news&&!manualFace&&!manualNews) {
+    showStatus("请上传照片、粘贴新闻或填写金融数据。",true);
+    return;
+  }
   if(manualFace===""&&file&&file.size>25*1024*1024) {showStatus("照片请控制在 25 MB 以内。",true);return;}
   const run=++sequence;
   analysis=null; boxes=[]; drawBoxes(); render();

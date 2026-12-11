@@ -1,6 +1,10 @@
 "use strict";
 const IPOText=(()=>{
   const strings={
+    "只传照片可看表情分。填写金融数据后可预测收益，新闻选填。":"Upload a photo to see its expression score. Add financial inputs for a return forecast. News is optional.",
+    "上市前新闻（选填）":"Pre-IPO news (optional)","开始分析":"Run analysis","放大照片":"Enlarge photo","照片预览":"Photo preview","关闭照片":"Close photo",
+    "可用金融＋照片模型":"Financial + photo model available","补齐金融数据后即可查看收益预测":"Add financial inputs to see a return forecast",
+    "请上传照片、粘贴新闻或填写金融数据。":"Upload a photo, paste news or enter financial inputs.",
     "IPO 午间研究":"IPO Midday Research","午间研究":"Midday Research","FIN3210 课程研究":"FIN3210 Course Research",
     "敲钟照片和上市前新闻，能改善 IPO 午间的收益预测吗？":"Do listing ceremony photos and pre-IPO news improve midday return forecasts?",
     "跳到预测工作台":"Skip to forecasting","页面导航":"Page navigation","预测工作台":"Forecast workspace","研究方法":"Methodology",
