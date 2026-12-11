@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="比较 IPO 上市首日午间至三个收盘时点的涨跌方向和收益区间。">
   <title>IPO 午间研究｜FIN3210</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
   <script defer src="model-data.js"></script>
   <script defer src="forecast.js"></script>
   <script defer src="models/weights.js"></script>
   <script defer src="offline-assets.js"></script>
   <script defer src="input-models.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="language.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
 <noscript>请把演示网页保存到电脑，用 Edge 或 Chrome 打开并启用 JavaScript。</noscript>
@@ -19,13 +20,13 @@
 <header class="top">
   <div class="shell top-inner">
     <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>IPO 午间研究 <small>FIN3210</small></span></a>
-    <nav aria-label="页面导航"><a href="#workspace">预测工作台</a><a href="#backtest">研究方法</a></nav>
+    <nav aria-label="页面导航"><a href="#workspace">预测工作台</a><a href="#backtest">研究方法</a><div class="language-switch" aria-label="Language"><button type="button" data-language="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" aria-pressed="false">EN</button></div></nav>
   </div>
 </header>
 <main class="shell" id="top">
   <section class="intro" aria-labelledby="page-title">
     <div class="intro-copy">
-      <p class="intro-caption">金融科技理论与实践 · 课程研究</p>
+      <p class="intro-caption">FIN3210 课程研究</p>
       <h1 id="page-title"><span>IPO</span><br>午间研究</h1>
       <p class="intro-question">敲钟照片和上市前新闻，能改善 IPO 午间的收益预测吗？</p>
       <div class="intro-actions">
@@ -52,8 +53,11 @@
         <button type="button" data-mode="history" aria-pressed="true">历史案例</button>
         <button type="button" data-mode="upload" aria-pressed="false">录入新案例</button>
       </div>
-      <label class="field" for="company">IPO 公司</label>
+      <label class="field" for="case-search">查找公司</label>
+      <input id="case-search" type="search" placeholder="输入简称或股票代码" autocomplete="off" aria-controls="company">
+      <label class="visually-hidden" for="company">选择 IPO 公司</label>
       <select id="company"></select>
+      <p class="search-status" id="search-status" role="status" hidden></p>
       <div id="history-view">
         <div id="examples" class="examples" aria-label="选一个历史案例"></div>
         <img id="case-image" alt="所选公司的上市仪式照片" decoding="async" hidden>
@@ -129,10 +133,16 @@
         <p>照片采用人脸表情分的等权平均，部分照片尚未核实是否在午间前公开。新闻按上市首日 09:15 截止。</p>
       </details>
     </div>
-        <div class="table-scroll">
-          <table><caption>平均绝对误差（百分点）</caption>
+        <div class="back-test-data">
+          <div class="metric-options segmented" aria-label="回测指标">
+            <button type="button" data-metric="absolute" aria-pressed="true">平均误差</button>
+            <button type="button" data-metric="delta" aria-pressed="false">相对金融基线</button>
+          </div>
+          <div class="table-scroll">
+          <table><caption id="metrics-caption">平均绝对误差（百分点）</caption>
           <thead><tr><th scope="col">模型</th><th scope="col">T+0</th><th scope="col">T+1</th><th scope="col">T+5</th></tr></thead>
           <tbody id="metrics"></tbody></table>
+          </div>
         </div>
   </section>
   <footer class="site-footer"><span>FIN3210 期末项目</span><span>课程研究演示</span></footer>

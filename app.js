@@ -1,5 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
+const {t,choice}=IPOText;
 const data = IPO_DATA;
 const companies = new Map(data.cases.map(item => [item.id,item]));
 const labels = {finance:"仅金融",photo:"金融＋照片",full:"金融＋照片＋新闻"};
@@ -15,19 +16,21 @@ let analysis = null;
 let boxes = [];
 let imageUrl = "";
 let sequence = 0;
-const dateFormat = value => value || "按交易日计算";
+let statusMessage="";
+const dateFormat = value => value || t("按交易日计算");
 const percent = value => (value>0?"+":"")+(value*100).toFixed(1)+"%";
 const directions = {up:"偏涨",down:"偏跌",uncertain:"方向不明"};
 
 function element(tag,text,className) {
   const item=document.createElement(tag);
-  if (text!==undefined) item.textContent=text;
+  if (text!==undefined) item.textContent=t(text);
   if (className) item.className=className;
   return item;
 }
 const historyCases=Object.keys(data.images);
 for(const company of data.cases) {
-  const option=element("option",company.name+" · "+company.id);
+  const option=element("option",t(company.name)+" · "+company.id);
+  option.dataset.search=company.name+" "+company.id;
   option.value=company.id;
   $("company").append(option);
 }
@@ -38,22 +41,57 @@ for(const code of historyCases) {
   const button=element("button",companies.get(code).name);
   button.type="button";
   button.dataset.company=code;
-  button.addEventListener("click",()=>{ $("company").value=code; changeCompany(); });
+  button.addEventListener("click",()=>{ $("case-search").value=""; filterCases(); $("company").value=code; changeCompany(); });
   $("examples").append(button);
 }
 $("company").value=historyCases[0] || data.cases[0].id;
-for(const [id,name] of Object.entries(labels)) {
-  const tr=element("tr");
-  if (id==="finance") tr.className="baseline";
-  const rowTitle=element("th",name);
-  rowTitle.scope="row";tr.append(rowTitle);
-  for(const [period] of horizons) {
-    const m=data.metrics.find(x=>x.model===id && x.horizon===period);
-    const best=Math.min(...data.metrics.filter(x=>x.horizon===period).map(x=>x.mae));
-    tr.append(element("td",(m.mae*100).toFixed(2),m.mae===best?"best":""));
+function renderMetrics(showDelta) {
+  $("metrics").replaceChildren();
+  $("metrics-caption").textContent=t(showDelta?"误差相对金融基线的变化（百分点，正值为误差增加）":"平均绝对误差（百分点，越低越好）");
+  for(const [id,name] of Object.entries(labels)) {
+    const row=element("tr");
+    if (id==="finance") row.className="baseline";
+    const title=element("th",name);
+    title.scope="row";
+    row.append(title);
+    for(const [period] of horizons) {
+      const atPeriod=data.metrics.filter(metric=>metric.horizon===period);
+      const value=atPeriod.find(metric=>metric.model===id).mae;
+      const baseline=atPeriod.find(metric=>metric.model==="finance").mae;
+      const delta=(value-baseline)*100;
+      const best=Math.min(...atPeriod.map(metric=>metric.mae));
+      row.append(element("td",showDelta?(delta>0?"+":"")+delta.toFixed(2):(value*100).toFixed(2),showDelta&&delta>0?"higher-error":value===best?"best":""));
+    }
+    $("metrics").append(row);
   }
-  $("metrics").append(tr);
 }
+document.querySelectorAll("[data-metric]").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll("[data-metric]").forEach(option=>option.setAttribute("aria-pressed",String(option===button)));
+  renderMetrics(button.dataset.metric==="delta");
+}));
+renderMetrics(false);
+
+function filterCases() {
+  const query=$("case-search").value.trim().toLowerCase();
+  const matches=[];
+  for (const option of $("company").options) {
+    const matched=option.value!=="custom"&&(option.dataset.search+" "+option.textContent).toLowerCase().includes(query);
+    option.hidden=Boolean(query)&&!matched&&!option.selected;
+    if (matched) matches.push(option.value);
+  }
+  $("search-status").hidden=!query;
+  $("search-status").textContent=matches.length?choice("找到 "+matches.length+" 家 · 按回车打开首个结果",matches.length+" found · press Enter to open the first match"):t("没有匹配公司");
+  return matches;
+}
+$("case-search").addEventListener("input",filterCases);
+$("case-search").addEventListener("keydown",event=>{
+  if (event.key!=="Enter"||event.isComposing) return;
+  const [match]=filterCases();
+  if (!match) return;
+  $("company").value=match;
+  filterCases();
+  changeCompany();
+});
 
 function current() {
   if($("company").value!=="custom") return companies.get($("company").value);
@@ -63,12 +101,19 @@ function current() {
   const gross=number("custom-gross");
   const market=number("custom-market");
   return {
-    id:"custom",name:$("custom-name").value.trim()||"自定义 IPO",k:[null,null,null],noon,
+    id:"custom",name:$("custom-name").value.trim()||t("自定义 IPO"),k:[null,null,null],noon,
     inputs:[null,null,issue>0&&noon>0?noon/issue-1:NaN,gross>0?Math.log(gross):NaN,market/100]
   };
 }
 function showStatus(message,error=false) {
-  $("state").textContent=message;
+  statusMessage=message;
+  const progress=[
+    [/^计算完成，本次计入 (\d+) 张人脸。$/,"Forecast complete. Faces scored: $1."],
+    [/^(?:正在计算表情分|正在分析新闻|加载表情模型|加载新闻模型) (\d+\/\d+).*$/,"Processing $1…"],
+    [/^正在加载 SCRFD.*$/,"Loading the face detector…"]
+  ];
+  const rule=progress.find(([pattern])=>pattern.test(message));
+  $("state").textContent=choice(message,rule?message.replace(...rule):error&&t(message)===message&&message?"Analysis could not finish. You can enter existing scores below.":t(message));
   $("state").classList.toggle("error",error);
 }
 function changeCompany() {
@@ -120,7 +165,7 @@ function createCard(index,result,item,scale) {
     const actualPin=element("span",undefined,"actual-pin");
     actualPin.style.left=pos(item.target[index])+"%";
     track.append(actualPin);
-    summary.append(element("p","实际 "+percent(item.target[index]),"actual"));
+    summary.append(element("p",t("实际 ")+percent(item.target[index]),"actual"));
   }
   const centerDirection=result.estimate>0?"偏涨":result.estimate<0?"偏跌":"持平";
   const axis=element("div",undefined,"axis");
@@ -128,7 +173,7 @@ function createCard(index,result,item,scale) {
   const limit=Math.round(scale*100);
   axis.append(element("span","−"+limit+"%"),element("span","0%"),element("span","+"+limit+"%"));
   const estimate=element("div",undefined,"estimate");
-  estimate.append(element("span","中心估计"),element("strong",percent(result.estimate)+" · "+centerDirection));
+  estimate.append(element("span","中心估计"),element("strong",percent(result.estimate)+" · "+t(centerDirection)));
   const plot=element("div",undefined,"plot");
   plot.append(track,axis,estimate);
   card.append(plot,summary);
@@ -137,6 +182,11 @@ function createCard(index,result,item,scale) {
 function render() {
   const item=current();
   const usingArchived=mode==="history";
+  $("case-search").disabled=!usingArchived;
+  if (!usingArchived && $("case-search").value) {
+    $("case-search").value="";
+    filterCases();
+  }
   const values=usingArchived?item.inputs:[analysis?.photo??null,analysis?.news??null,...item.inputs.slice(2)];
   const available={finance:values.slice(2).every(Number.isFinite),photo:values.slice(2).every(Number.isFinite)&&Number.isFinite(values[0]),full:values.every(Number.isFinite)};
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
@@ -144,11 +194,14 @@ function render() {
   $("upload-form").hidden=usingArchived;
   $("custom-finance").hidden=item.id!=="custom";
   $("reveal").hidden=!usingArchived;
-  $("reveal").textContent=visibleActual?"隐藏实际收益":"查看实际收益";
+  $("reveal").textContent=t(visibleActual?"隐藏实际收益":"查看实际收益");
   $("reveal").setAttribute("aria-pressed",String(visibleActual));
   $("actual-key").hidden=!visibleActual || !usingArchived;
-  $("reference").textContent=item.name+(Number.isFinite(item.noon)?" · 午间基准 ¥"+item.noon.toFixed(2):" · 等待金融数据");
-  $("case-details").textContent=usingArchived?item.date+" 上市 · "+item.counts[0]+" 张有效照片 · "+item.counts[2]+" 篇新闻 · "+item.part:"";
+  $("reference").textContent=t(item.name)+(Number.isFinite(item.noon)?choice(" · 午间基准 ¥"," · 11:30 price ¥")+item.noon.toFixed(2):choice(" · 等待金融数据"," · Financial inputs required"));
+  $("case-details").textContent=usingArchived?choice(
+    item.date+" 上市 · "+item.counts[0]+" 张有效照片 · "+item.counts[2]+" 篇新闻 · "+item.part,
+    item.date+" listing · "+item.counts[0]+" photo(s) · "+item.counts[2]+" article(s) · "+t(item.part)
+  ):"";
   const image=data.images[item.id];
   $("case-image").hidden=!image;
   $("photo-empty").hidden=!!image;
@@ -189,7 +242,7 @@ document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",(
 document.querySelector("[data-open-history]").addEventListener("click",()=>setMode("history"));
 document.querySelector("[data-open-upload]").addEventListener("click",()=>setMode("upload"));
 document.querySelectorAll("[data-model]").forEach(b=>b.addEventListener("click",()=>{ model=b.dataset.model;render(); }));
-$("company").addEventListener("change",changeCompany);
+$("company").addEventListener("change",()=>{ filterCases(); changeCompany(); });
 $("reveal").addEventListener("click",()=>{ visibleActual=!visibleActual;render(); });
 $("photo").addEventListener("change",()=>{
   changeCompany();
@@ -217,7 +270,7 @@ if (globalThis.IPO_PORTABLE) {
     try {
       await IPOOfflineAssets.select(file);
       if ($("model-file").files[0]!==file) return;
-      status.textContent="模型文件已就绪。";
+      status.textContent=t("模型文件已就绪。");
       $("automatic-fields").hidden=false;
       $("manual").open=false;
     } catch(error) {
@@ -265,4 +318,18 @@ $("upload-form").addEventListener("submit",async event=>{
   }
 });
 render();
-
+document.querySelectorAll("[data-language]").forEach(button=>button.addEventListener("click",()=>setLanguage(button.dataset.language)));
+function setLanguage(language) {
+  IPOText.set(language);
+  for(const option of $("company").options) {
+    const item=companies.get(option.value);
+    option.textContent=item?t(item.name)+" · "+item.id:t("其他公司 · 手动录入金融数据");
+  }
+  for(const button of $("examples").children) button.textContent=t(companies.get(button.dataset.company).name);
+  renderMetrics(document.querySelector('[data-metric="delta"]').getAttribute("aria-pressed")==="true");
+  filterCases();
+  showStatus(statusMessage,$("state").classList.contains("error"));
+  render();
+  try { localStorage.setItem("ipo-language",language); } catch {}
+}
+try { if (localStorage.getItem("ipo-language")==="en") setLanguage("en"); } catch {}
