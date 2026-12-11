@@ -1,6 +1,11 @@
 "use strict";
 const IPOText=(()=>{
   const strings={
+    "输入股票代码、上传照片即可分析。新闻选填。":"Enter a ticker and upload a photo. News is optional.",
+    "股票代码":"Stock ticker","例如 601033.SH":"e.g. 601033.SH","查金融数据":"Find inputs","查看或补充金融数据":"View or enter financial inputs",
+    "请输入沪、深或北交所的六位股票代码。":"Enter a six-digit Shanghai, Shenzhen or Beijing ticker.",
+    "本页数据库没有这只股票的完整上市数据。请核对代码，或手动填写金融数据。":"This ticker has no complete listing record here. Check the ticker or enter the financial inputs manually.",
+    "请加上交易所后缀（.SH、.SZ 或 .BJ）。":"Add the exchange suffix (.SH, .SZ or .BJ).",
     "只传照片可看表情分。填写金融数据后可预测收益，新闻选填。":"Upload a photo to see its expression score. Add financial inputs for a return forecast. News is optional.",
     "上市前新闻（选填）":"Pre-IPO news (optional)","开始分析":"Run analysis","放大照片":"Enlarge photo","照片预览":"Photo preview","关闭照片":"Close photo",
     "可用金融＋照片模型":"Financial + photo model available","补齐金融数据后即可查看收益预测":"Add financial inputs to see a return forecast",

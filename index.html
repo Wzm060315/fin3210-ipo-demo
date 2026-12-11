@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="比较 IPO 上市首日午间至三个收盘时点的涨跌方向和收益区间。">
   <title>IPO 午间研究｜FIN3210</title>
-  <link rel="stylesheet" href="styles.css?v=4.1">
+  <link rel="stylesheet" href="styles.css?v=5">
   <script defer src="model-data.js"></script>
+  <script defer src="finance-data.js"></script>
   <script defer src="forecast.js"></script>
   <script defer src="models/weights.js"></script>
   <script defer src="offline-assets.js"></script>
   <script defer src="input-models.js"></script>
-  <script defer src="language.js?v=4"></script>
-  <script defer src="app.js?v=4"></script>
+  <script defer src="language.js?v=5"></script>
+  <script defer src="app.js?v=5"></script>
 </head>
 <body>
 <noscript>请把演示网页保存到电脑，用 Edge 或 Chrome 打开并启用 JavaScript。</noscript>
@@ -65,7 +66,12 @@
         <p class="input-detail" id="case-details"></p>
       </div>
       <form id="upload-form" hidden>
-        <p class="input-detail upload-note">只传照片可看表情分。填写金融数据后可预测收益，新闻选填。</p>
+        <p class="input-detail upload-note">输入股票代码、上传照片即可分析。新闻选填。</p>
+        <div id="ipo-lookup" class="ipo-lookup" hidden>
+          <label class="field" for="stock-code">股票代码</label>
+          <div class="lookup-row"><input id="stock-code" type="text" maxlength="12" placeholder="例如 601033.SH" autocomplete="off"><button class="secondary" type="button" id="lookup-finance">查金融数据</button></div>
+          <p id="lookup-note" class="input-detail" role="status"></p>
+        </div>
         <div id="automatic-fields">
           <label class="field" for="photo">敲钟照片</label>
           <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
@@ -73,7 +79,9 @@
           <label class="field" for="news">上市前新闻（选填）</label>
           <textarea id="news" rows="3" maxlength="12000" placeholder="多篇新闻可以用空行分开"></textarea>
         </div>
-        <fieldset id="custom-finance" hidden>
+        <details id="finance-fields" hidden>
+          <summary>查看或补充金融数据</summary>
+          <fieldset id="custom-finance">
           <legend>盘中金融数据</legend>
           <label class="field" for="custom-name">证券简称</label><input id="custom-name" type="text" maxlength="30">
           <div class="manual-grid">
@@ -82,7 +90,8 @@
             <label>发行总额（元）<input id="custom-gross" type="number" min="1" step="any"></label>
             <label>上市前 5 日大盘涨跌（%）<input id="custom-market" type="number" step="any"></label>
           </div>
-        </fieldset>
+          </fieldset>
+        </details>
         <details id="model-file-panel" hidden>
           <summary>用照片和新闻自动评分</summary>
           <label class="field" for="model-file">选择随演示提供的模型文件（.bin）</label>

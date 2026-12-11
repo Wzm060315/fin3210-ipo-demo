@@ -17,6 +17,10 @@ let boxes = [];
 let imageUrl = "";
 let sequence = 0;
 let statusMessage="";
+let lookupRecord=null;
+let lookupMessage="";
+const financeInputs=["custom-name","custom-issue","custom-noon","custom-gross","custom-market"];
+const financeRecords=Object.entries(globalThis.IPO_FINANCE??{});
 const dateFormat = value => value || t("按交易日计算");
 const percent = value => (value>0?"+":"")+(value*100).toFixed(1)+"%";
 const directions = {up:"偏涨",down:"偏跌",uncertain:"方向不明"};
@@ -105,6 +109,38 @@ function current() {
     inputs:[null,null,issue>0&&noon>0?noon/issue-1:NaN,gross>0?Math.log(gross):NaN,market/100]
   };
 }
+function renderLookup() {
+  $("lookup-note").textContent=lookupRecord?choice(
+    lookupRecord.name+" · "+lookupRecord.code+" · "+lookupRecord.date+" 上市 · 午间报价 "+lookupRecord.time,
+    t(lookupRecord.name)+" · "+lookupRecord.code+" · Listed "+lookupRecord.date+" · Midday quote "+lookupRecord.time
+  ):t(lookupMessage);
+  $("ipo-lookup").classList.toggle("matched",Boolean(lookupRecord));
+}
+function lookupFinance() {
+  const input=$("stock-code").value.trim().toUpperCase();
+  const code=input.replace(/^(SH|SZ|BJ)(\d{6})$/,"$2.$1");
+  const matches=/^\d{6}(?:\.(?:SH|SZ|BJ))?$/.test(code)?financeRecords.filter(([id])=>code.includes(".")?id===code:id.startsWith(code+".")):[];
+  if(matches.length!==1) {
+    lookupMessage=matches.length>1?"请加上交易所后缀（.SH、.SZ 或 .BJ）。":/^\d{6}(?:\.(?:SH|SZ|BJ))?$/.test(code) ?
+      "本页数据库没有这只股票的完整上市数据。请核对代码，或手动填写金融数据。":"请输入沪、深或北交所的六位股票代码。";
+    $("finance-fields").open=true;
+    renderLookup();
+    return;
+  }
+  const [[id,record]]=matches;
+  lookupRecord={code:id,...record};
+  [record.name,record.issue,record.noon,record.gross,record.market*100].forEach((value,index)=>{$(financeInputs[index]).value=value;});
+  renderLookup();
+  render();
+}
+$("lookup-finance").addEventListener("click",lookupFinance);
+$("stock-code").addEventListener("input",()=>{
+  if(lookupRecord) financeInputs.forEach(id=>{$(id).value="";});
+  lookupRecord=null;
+  lookupMessage="";
+  renderLookup();
+  render();
+});
 function showStatus(message,error=false) {
   statusMessage=message;
   const progress=[
@@ -125,6 +161,7 @@ function changeCompany() {
   analysis=null;
   sequence++;
   $("run").disabled=false;
+  $("upload-form").setAttribute("aria-busy","false");
   boxes=[];
   drawBoxes();
   showStatus("");
@@ -192,7 +229,8 @@ function render() {
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
   $("history-view").hidden=!usingArchived;
   $("upload-form").hidden=usingArchived;
-  $("custom-finance").hidden=item.id!=="custom";
+  $("ipo-lookup").hidden=item.id!=="custom";
+  $("finance-fields").hidden=item.id!=="custom";
   const hasPhotoScore=!usingArchived&&Number.isFinite(analysis?.photo);
   $("photo-result").hidden=!hasPhotoScore;
   if(hasPhotoScore){
@@ -301,6 +339,7 @@ if (globalThis.IPO_PORTABLE) {
 
 $("upload-form").addEventListener("submit",async event=>{
   event.preventDefault();
+  if($("company").value==="custom"&&$("stock-code").value.trim()&&!lookupRecord&&!current().inputs.slice(2).every(Number.isFinite)) lookupFinance();
   const item=current();
   const file=$("photo").files[0], news=$("news").value.trim();
   const manualFace=$("face-score").value.trim(), manualNews=$("news-score").value.trim();
@@ -312,6 +351,7 @@ $("upload-form").addEventListener("submit",async event=>{
   const run=++sequence;
   analysis=null; boxes=[]; drawBoxes(); render();
   $("run").disabled=true;
+  $("upload-form").setAttribute("aria-busy","true");
   showStatus("正在加载模型并计算。首次分析可能稍久。");
   try {
     let face=manualFace===""?null:Number(manualFace);
@@ -337,7 +377,10 @@ $("upload-form").addEventListener("submit",async event=>{
     else showStatus("计算完成"+(boxes.length?"，本次计入 "+boxes.length+" 张人脸。":"。"));
     render();
   } finally {
-    if(run===sequence) $("run").disabled=false;
+    if(run===sequence) {
+      $("run").disabled=false;
+      $("upload-form").setAttribute("aria-busy","false");
+    }
   }
 });
 render();
@@ -351,6 +394,7 @@ function setLanguage(language) {
   for(const button of $("examples").children) button.textContent=t(companies.get(button.dataset.company).name);
   renderMetrics(document.querySelector('[data-metric="delta"]').getAttribute("aria-pressed")==="true");
   filterCases();
+  renderLookup();
   showStatus(statusMessage,$("state").classList.contains("error"));
   render();
   try { localStorage.setItem("ipo-language",language); } catch {}
