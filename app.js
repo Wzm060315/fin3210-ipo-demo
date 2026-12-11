@@ -11,6 +11,7 @@ const horizons = [
 ];
 let mode = "history";
 let model = "finance";
+let comparePeriod = 0;
 let visibleActual = false;
 let analysis = null;
 let boxes = [];
@@ -216,6 +217,42 @@ function createCard(index,result,item,scale) {
   card.append(plot,summary);
   return card;
 }
+function renderComparison(values,available,ready) {
+  const variants=Object.keys(labels).filter(key=>available[key]);
+  const show=ready&&variants.length>1;
+  $("case-compare").hidden=!show;
+  $("compare-rows").replaceChildren();
+  if(!show||!$("case-compare").open) return;
+  const period=horizons[comparePeriod][0];
+  const forecasts=variants.map(key=>forecastInterval(data.models[key][period],values));
+  const scale=Math.max(.1,...forecasts.flatMap(f=>[Math.abs(f.lower),Math.abs(f.upper),Math.abs(f.estimate)]))*1.02;
+  const x=value=>50+50*value/scale;
+  forecasts.forEach((forecast,index)=>{
+    const row=element("div",undefined,"compare-row");
+    const band=element("div",undefined,"track");
+    band.setAttribute("aria-hidden","true");
+    const segment=element("span",undefined,"segment");
+    segment.style.left=x(forecast.lower)+"%";
+    segment.style.width=(x(forecast.upper)-x(forecast.lower))+"%";
+    const estimate=element("span",undefined,"dot");
+    estimate.style.left=x(forecast.estimate)+"%";
+    band.append(segment,element("span",undefined,"zero"),estimate);
+    const numbers=element("div",undefined,"compare-numbers");
+    const interval=percent(forecast.lower)+" "+t("至")+" "+percent(forecast.upper);
+    const delta=index?forecast.estimate-forecasts[index-1].estimate:0;
+    const change=(delta>=0?"+":"")+(delta*100).toFixed(2)+choice(" 个百分点"," pp");
+    numbers.append(element("strong",percent(forecast.estimate)),element("span",interval),
+      element("small",index?t("较上一模型")+" "+change:t("金融基线")));
+    row.append(element("span",labels[variants[index]],"compare-model"),band,numbers);
+    $("compare-rows").append(row);
+  });
+}
+document.querySelectorAll("[data-compare-period]").forEach(button=>button.addEventListener("click",()=>{
+  comparePeriod=Number(button.dataset.comparePeriod);
+  document.querySelectorAll("[data-compare-period]").forEach(option=>option.setAttribute("aria-pressed",String(option===button)));
+  render();
+}));
+$("case-compare").addEventListener("toggle",render);
 function render() {
   const item=current();
   const usingArchived=mode==="history";
@@ -261,6 +298,7 @@ function render() {
   const extent=Math.max(.1,...observed,...results.filter(Boolean).flatMap(r=>[Math.abs(r.lower),Math.abs(r.upper),Math.abs(r.estimate)]));
   const scale=Math.ceil((extent+.02)*10)/10;
   $("cards").replaceChildren(...results.map((result,i)=>createCard(i,result,item,scale)));
+  renderComparison(values,available,usingArchived||analysis);
   const dl=element("dl",undefined,"factors");
   ["照片表情","新闻语调","午间涨跌幅","发行规模 LN","上市前 5 日走势"].forEach((label,i)=>{
     const row=element("div");

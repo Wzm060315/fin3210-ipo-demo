@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="比较 IPO 上市首日午间至三个收盘时点的涨跌方向和收益区间。">
   <title>IPO 午间研究｜FIN3210</title>
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
   <script defer src="model-data.js"></script>
   <script defer src="finance-data.js"></script>
   <script defer src="forecast.js"></script>
   <script defer src="models/weights.js"></script>
   <script defer src="offline-assets.js"></script>
   <script defer src="input-models.js"></script>
-  <script defer src="language.js?v=6"></script>
-  <script defer src="app.js?v=6"></script>
+  <script defer src="language.js?v=7"></script>
+  <script defer src="app.js?v=7"></script>
 </head>
 <body>
 <noscript>请把演示网页保存到电脑，用 Edge 或 Chrome 打开并启用 JavaScript。</noscript>
@@ -133,6 +133,18 @@
           <h4 id="factor-title">模型因子</h4>
           <div id="factor-list"></div>
         </section>
+        <details class="case-compare" id="case-compare" hidden>
+          <summary>对照本案例的三套模型</summary>
+          <div class="compare-head">
+            <p>选择时点，比较每次加入照片或新闻后，中心估计变化了多少。</p>
+            <div class="segmented compare-periods" aria-label="比较时点">
+              <button type="button" data-compare-period="0" aria-pressed="true">T+0</button>
+              <button type="button" data-compare-period="1" aria-pressed="false">T+1</button>
+              <button type="button" data-compare-period="2" aria-pressed="false">T+5</button>
+            </div>
+          </div>
+          <div id="compare-rows"></div>
+        </details>
       </div>
     </section>
     </div>
