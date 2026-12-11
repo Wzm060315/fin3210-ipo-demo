@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="比较 IPO 上市首日午间至三个收盘时点的涨跌方向和收益区间。">
   <title>IPO 午间研究｜FIN3210</title>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
   <script defer src="model-data.js"></script>
   <script defer src="finance-data.js"></script>
   <script defer src="forecast.js"></script>
   <script defer src="models/weights.js"></script>
   <script defer src="offline-assets.js"></script>
   <script defer src="input-models.js"></script>
-  <script defer src="language.js?v=5"></script>
-  <script defer src="app.js?v=5"></script>
+  <script defer src="language.js?v=6"></script>
+  <script defer src="app.js?v=6"></script>
 </head>
 <body>
 <noscript>请把演示网页保存到电脑，用 Edge 或 Chrome 打开并启用 JavaScript。</noscript>
@@ -75,7 +75,10 @@
         <div id="automatic-fields">
           <label class="field" for="photo">敲钟照片</label>
           <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
-          <div id="preview" hidden><button class="photo-trigger" type="button" data-enlarge="preview-image" aria-label="放大照片"><img id="preview-image" alt="待分析的照片"></button><div id="face-boxes"></div></div>
+          <div id="preview" hidden>
+            <div class="preview-frame"><button class="photo-trigger" type="button" data-enlarge="preview-image" aria-label="放大照片"><img id="preview-image" alt="待分析的照片"></button><div id="face-boxes"></div></div>
+            <button id="remove-photo" class="secondary remove-photo" type="button">移除照片</button>
+          </div>
           <label class="field" for="news">上市前新闻（选填）</label>
           <textarea id="news" rows="3" maxlength="12000" placeholder="多篇新闻可以用空行分开"></textarea>
         </div>
@@ -109,7 +112,7 @@
         <p id="state" role="status" aria-live="polite"></p>
       </form>
     </section>
-    <section class="results" aria-labelledby="result-title">
+    <section class="results" aria-labelledby="result-title" data-spotlight>
       <div class="panel results-inner">
         <div class="results-head">
           <div><h3 id="result-title">方向与收益区间</h3><p id="reference"></p></div>

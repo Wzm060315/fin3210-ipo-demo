@@ -291,15 +291,38 @@ document.querySelector("[data-open-upload]").addEventListener("click",()=>{
 document.querySelectorAll("[data-model]").forEach(b=>b.addEventListener("click",()=>{ model=b.dataset.model;render(); }));
 $("company").addEventListener("change",()=>{ filterCases(); changeCompany(); });
 $("reveal").addEventListener("click",()=>{ visibleActual=!visibleActual;render(); });
-$("photo").addEventListener("change",()=>{
-  changeCompany();
+function updatePhotoPreview() {
   if(imageUrl) URL.revokeObjectURL(imageUrl);
+  imageUrl="";
   const file=$("photo").files[0];
   $("preview").hidden=!file;
   if(file) {
     imageUrl=URL.createObjectURL(file);
     $("preview-image").src=imageUrl;
+  } else {
+    $("preview-image").removeAttribute("src");
   }
+}
+$("photo").addEventListener("change",()=>{
+  changeCompany();
+  updatePhotoPreview();
+});
+$("remove-photo").addEventListener("click",()=>{
+  sequence++;
+  const previousAnalysis=analysis;
+  analysis=previousAnalysis?{photo:null,news:previousAnalysis.news}:null;
+  boxes=[];
+  model="finance";
+  $("photo").value="";
+  if(photoDialog.open) photoDialog.close();
+  updatePhotoPreview();
+  drawBoxes();
+  $("run").disabled=false;
+  $("upload-form").setAttribute("aria-busy","false");
+  const financeReady=previousAnalysis&&current().inputs.slice(2).every(Number.isFinite);
+  showStatus(financeReady?"已移除照片，当前显示仅金融预测。":"已移除照片。");
+  render();
+  $("photo").focus();
 });
 $("news").addEventListener("input",()=>{ if(analysis||$("run").disabled) changeCompany(); });
 for(const id of ["face-score","news-score"]) $(id).addEventListener("input",()=>{if(analysis||$("run").disabled) changeCompany();else render();});
@@ -307,6 +330,15 @@ for(const id of ["custom-name","custom-issue","custom-noon","custom-gross","cust
 window.addEventListener("resize",drawBoxes);
 $("preview-image").addEventListener("load",drawBoxes);
 const photoDialog=$("photo-dialog");
+if(matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches){
+  document.querySelectorAll("[data-spotlight]").forEach(panel=>{
+    panel.addEventListener("pointermove",event=>{
+      const bounds=panel.getBoundingClientRect();
+      panel.style.setProperty("--spot-x",(event.clientX-bounds.left)+"px");
+      panel.style.setProperty("--spot-y",(event.clientY-bounds.top)+"px");
+    });
+  });
+}
 document.querySelectorAll("[data-enlarge]").forEach(button=>button.addEventListener("click",()=>{
   const source=$(button.dataset.enlarge);
   if(!source.currentSrc) return;

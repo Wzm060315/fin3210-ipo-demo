@@ -1,6 +1,7 @@
 "use strict";
 const IPOText=(()=>{
   const strings={
+    "移除照片":"Remove photo","已移除照片。":"Photo removed.","已移除照片，当前显示仅金融预测。":"Photo removed. Showing the financial baseline.",
     "输入股票代码、上传照片即可分析。新闻选填。":"Enter a ticker and upload a photo. News is optional.",
     "股票代码":"Stock ticker","例如 601033.SH":"e.g. 601033.SH","查金融数据":"Find inputs","查看或补充金融数据":"View or enter financial inputs",
     "请输入沪、深或北交所的六位股票代码。":"Enter a six-digit Shanghai, Shenzhen or Beijing ticker.",

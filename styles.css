@@ -376,3 +376,18 @@ th,td,thead { border-color: #c6d3eb; }
 @media (prefers-reduced-motion: reduce) {
   #upload-form[aria-busy=true] #state::before { animation: none; }
 }
+.preview-frame { position: relative; }
+.remove-photo { display: block; margin: 7px 0 0 auto; }
+.remove-photo:hover, .remove-photo:focus-visible { color: #862e49; background: #fff3f7; border-color: #d5b7c5; }
+.results[data-spotlight] { position: relative; isolation: isolate; overflow: hidden; }
+.results-inner { position: relative; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .results[data-spotlight]::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(220px circle at var(--spot-x,50%) var(--spot-y,50%), #7fa4f035, transparent 75%);
+    transition: opacity 180ms ease;
+  }
+  .results[data-spotlight]:hover::before { opacity: 1; }
+  .photo-trigger img { transition: filter 180ms ease; }
+  .photo-trigger:hover img { filter: brightness(1.07) saturate(.93); }
+}
