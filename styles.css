@@ -323,6 +323,7 @@ select,input:is([type=number],[type=text],[type=file],[type=search]),textarea { 
 .card { border-color: #d8e2f0; }
 .track { background: repeating-linear-gradient(to right,#4165b42d 0,#4165b42d 1px,transparent 1px,transparent 12.5%), #e7effe; border-color: #cedcf2; border-radius: 5px; }
 .segment { background: linear-gradient(90deg,#7479de,#4595ed); border-color: #5c78d5; border-radius: 4px; }
+.range { letter-spacing: -.045em; }
 .zero { border-color: #5b7294; }
 .backtest { margin-top: 20px; background: #e6edffd9; }
 th,td,thead { border-color: #c6d3eb; }
@@ -351,7 +352,8 @@ th,td,thead { border-color: #c6d3eb; }
   .intro { grid-template-columns: 1fr; gap: 9px; border-radius: 25px; padding: 12px; }
   .intro-copy { grid-area: 1 / 1; padding: 18px 12px 11px; }
   .hero-photo { grid-area: 2 / 1; border-radius: 16px; }
-  .hero-photo img { height: auto; }
+  .hero-photo-trigger { flex: none; aspect-ratio: 2.15; }
+  .hero-photo img { height: 100%; aspect-ratio: auto; }
   .workroom { margin-top: 28px; }
   .layout { gap: 12px; }
 }
