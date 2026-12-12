@@ -1,6 +1,9 @@
 "use strict";
 const IPOText=(()=>{
   const strings={
+    "敲钟之后":"After the Bell","以 IPO 首日午间为起点，观察三个收盘时点的收益。":"From IPO midday, trace returns across three market closes.",
+    "登录进入":"Enter the demo","课堂演示 · 无需账号":"Classroom demo · No account needed",
+    "暂停动画":"Pause animation","继续动画":"Resume animation","返回开场":"Back to opening","上市首日 11:30":"Listing day · 11:30",
     "对照本案例的三套模型":"Compare models for this case","选择时点，比较每次加入照片或新闻后，中心估计变化了多少。":"Choose a horizon to see how the point estimate changes as photo and news inputs are added.",
     "比较时点":"Comparison horizon","金融基线":"Financial baseline","较上一模型":"Change vs previous model",
     "移除照片":"Remove photo","已移除照片。":"Photo removed.","已移除照片，当前显示仅金融预测。":"Photo removed. Showing the financial baseline.",

@@ -408,3 +408,72 @@ th,td,thead { border-color: #c6d3eb; }
   .compare-row { grid-template-columns: 1fr 1fr; }
   .compare-row .track { grid-column: 1 / -1; grid-row: 2; }
 }
+/* The opening uses its own dark palette so the research interface stays readable. */
+#opening { display: none; }
+:root[data-view="opening"] { background: #080d1a; }
+:root[data-view="opening"] body { background: #080d1a; }
+:root[data-view="opening"] #demo-page { display: none; }
+:root[data-view="opening"] #opening {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100svh;
+  color: #f1f5ff;
+  color-scheme: dark;
+  background: radial-gradient(ellipse at 78% 44%, #14213b 0, #0b1324 36%, #080d1a 73%);
+}
+#opening .opening-header,
+#opening .opening-body {
+  width: min(1320px, calc(100% - 96px));
+  margin-inline: auto;
+}
+.opening-header {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #8fadd52b;
+}
+.opening-brand { display: inline-flex; align-items: center; gap: 10px; font-size: .92rem; font-weight: 700; }
+.opening-brand small { font: 700 .72rem/1 var(--numbers); color: #adbed7; }
+.opening-mark { width: 18px; height: 18px; border: 1px solid #a2bfe9; border-radius: 50%; position: relative; }
+.opening-mark::after { content: ""; width: 6px; height: 6px; border: 1px solid #f1b56e; border-radius: 50%; position: absolute; inset: 4px; }
+.opening-controls { display: flex; align-items: center; gap: 12px; }
+#opening .language-switch { border-color: #8fadd543; white-space: nowrap; }
+#opening .language-switch button,
+#opening-motion { color: #b7c7e0; }
+#opening .language-switch button[aria-pressed="true"] { color: #fff; border-bottom-color: #d4aa75; }
+#opening-motion { background: transparent; border: 1px solid #7593ba5c; border-radius: 7px; padding: 4px 8px; font-size: .77rem; white-space: nowrap; }
+#opening-motion:hover { background: #9bbcff18; }
+.opening-body { display: grid; grid-template-columns: minmax(270px, .72fr) minmax(0, 1.28fr); align-items: center; gap: 18px; padding-block: clamp(28px, 5vh, 70px); }
+.opening-copy { position: relative; z-index: 1; padding-left: clamp(0px, 3vw, 48px); }
+#opening-title { color: #f6f8ff; font: 900 clamp(3.1rem, 6.8vw, 7.1rem)/1.13 "Console Sans", "Microsoft YaHei UI", system-ui, sans-serif; letter-spacing: -.075em; margin: 0; }
+:lang(en) #opening-title { font-family: "Space Grotesk", system-ui, sans-serif; font-weight: 700; }
+.opening-copy p { color: #b5c4de; line-height: 1.8; margin: 20px 0 0; max-width: 31ch; }
+.opening-entry { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 17px; margin-top: 30px; }
+#enter-demo { display: inline-flex; align-items: center; gap: 16px; min-height: 48px; padding: 9px 17px; border-radius: 8px; color: #14203c; background: #e3edff; font-weight: 750; text-decoration: none; transition: background 180ms ease, box-shadow 180ms ease; }
+#enter-demo:hover { background: #fff; box-shadow: 0 0 24px #a6ccff5e; }
+#opening a:focus-visible, #opening button:focus-visible { outline: 2px solid #f4bd82; outline-offset: 4px; }
+.opening-entry small { color: #adbed7; font-size: .79rem; }
+.opening-scene { margin: 0; position: relative; min-width: 0; }
+#opening-canvas { width: 100%; height: clamp(400px, 66svh, 665px); display: block; }
+.opening-scene figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-inline: 9%; padding-top: 12px; border-top: 1px solid #8fadd54d; color: #bbcee7; font-size: .82rem; }
+.opening-scene figcaption span:last-child { display: flex; align-items: center; gap: 8px; font: 700 .82rem/1.2 var(--numbers); white-space: nowrap; }
+.opening-scene figcaption i { width: 4px; height: 4px; border-radius: 50%; background: #9bbfff; }
+@media (max-width: 790px) {
+  #opening .opening-header, #opening .opening-body { width: calc(100% - 36px); }
+  .opening-header { min-height: 62px; }
+  .opening-body { grid-template-columns: 1fr; align-content: center; gap: 5px; }
+  .opening-copy { text-align: center; padding: 0; }
+  .opening-copy p { margin: 13px auto 0; }
+  .opening-entry { justify-content: center; margin-top: 18px; }
+  #opening-canvas { height: clamp(250px, 43svh, 455px); }
+  .opening-scene figcaption { margin-inline: 4%; }
+}
+@media (max-width: 420px) {
+  .opening-controls { gap: 5px; }
+  .opening-brand { font-size: .8rem; gap: 5px; }
+  .opening-brand small { display: none; }
+  #opening-motion { padding-inline: 5px; }
+  .opening-entry { gap: 7px 11px; }
+}
