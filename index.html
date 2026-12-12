@@ -6,14 +6,14 @@
   <meta name="description" content="比较 IPO 上市首日午间至三个收盘时点的涨跌方向和收益区间。">
   <title>Visual Alpha｜IPO 午间研究</title>
   <script>if (!location.hash || location.hash === "#opening") document.documentElement.dataset.view = "opening";</script>
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
   <script defer src="model-data.js"></script>
   <script defer src="finance-data.js"></script>
   <script defer src="forecast.js"></script>
   <script defer src="models/weights.js"></script>
   <script defer src="offline-assets.js"></script>
   <script defer src="input-models.js"></script>
-  <script defer src="language.js?v=9"></script>
+  <script defer src="language.js?v=10"></script>
   <script defer src="opening.js?v=2"></script>
   <script defer src="app.js?v=7"></script>
 </head>
@@ -54,13 +54,33 @@
 </header>
 <main class="shell" id="top">
   <section class="intro" aria-labelledby="page-title">
+    <svg class="signal-flow" viewBox="0 0 720 500" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="signal-ink">
+          <stop offset=".35" stop-color="#3563d7" stop-opacity="0"/>
+          <stop offset=".53" stop-color="#7da5f6" stop-opacity=".09"/>
+          <stop offset=".77" stop-color="#4478ed" stop-opacity=".43"/>
+          <stop offset="1" stop-color="#719af1" stop-opacity="0"/>
+        </linearGradient>
+        <g id="signal-strands" fill="none" stroke="url(#signal-ink)" stroke-width=".9">
+          <path d="M0 380 C250 170 410 471 535 222 S670 5 740 -30"/>
+          <path d="M0 386 C250 180 410 459 535 226 S670 25 740 -15"/>
+          <path d="M0 392 C250 190 410 447 535 230 S670 45 740 0"/>
+          <path d="M0 398 C250 200 410 435 535 234 S670 65 740 15"/>
+          <path d="M0 404 C250 210 410 423 535 238 S670 85 740 30"/>
+          <path d="M0 410 C250 220 410 411 535 242 S670 105 740 45"/>
+          <path d="M0 416 C250 230 410 399 535 246 S670 125 740 60"/>
+        </g>
+      </defs>
+      <use href="#signal-strands"/>
+      <use href="#signal-strands" transform="translate(0 76) scale(1 .79)"/>
+    </svg>
     <div class="intro-copy">
       <p class="wordmark">Visual Alpha</p>
       <h1 id="page-title" tabindex="-1"><span>IPO</span> <b>午间研究</b></h1>
-      <p class="intro-question">敲钟照片和上市前新闻，能改善 IPO 午间的收益预测吗？</p>
       <div class="intro-actions">
         <a class="hero-action" href="#workspace" data-open-history>打开历史案例</a>
-        <a class="hero-link" href="#workspace" data-open-upload>录入新案例</a>
+        <a class="hero-link" href="#workspace" data-open-upload>录入新案例<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 8h12m-5-5 5 5-5 5"/></svg></a>
       </div>
       <dl class="sample-stat">
         <div><dt>研究样本</dt><dd>166 <span>家</span></dd></div>

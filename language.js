@@ -16,7 +16,6 @@ const IPOText=(()=>{
     "可用金融＋照片模型":"Financial + photo model available","补齐金融数据后即可查看收益预测":"Add financial inputs to see a return forecast",
     "请上传照片、粘贴新闻或填写金融数据。":"Upload a photo, paste news or enter financial inputs.",
     "IPO 午间研究":"IPO Midday Research","午间研究":"Midday Research",
-    "敲钟照片和上市前新闻，能改善 IPO 午间的收益预测吗？":"Can IPO photos and news improve midday forecasts?",
     "跳到预测工作台":"Skip to forecasting","页面导航":"Page navigation","预测工作台":"Workspace","研究方法":"Methods",
     "打开历史案例":"Past cases","录入新案例":"New case","样本期 2025–2026":"2025–2026 sample","研究样本":"Sample",
     "家":"IPOs","预测基准":"Baseline","观察时点":"Horizons","分析对象":"Case selection","历史案例":"Historical cases","输入方式":"Input mode",
