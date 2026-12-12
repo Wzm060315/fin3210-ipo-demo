@@ -4,12 +4,10 @@
   const opening = document.getElementById("opening");
   const demo = document.getElementById("demo-page");
   const enter = document.getElementById("enter-demo");
-  const motionButton = document.getElementById("opening-motion");
   const canvas = document.getElementById("opening-canvas");
   const context = canvas.getContext("2d");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const tau = Math.PI * 2;
-  let paused = false;
   let frame = 0;
   let lastFrame = 0;
   let clock = 0;
@@ -156,7 +154,7 @@
 
   function tick(now) {
     frame = 0;
-    if (!openingActive() || paused || motion.matches || document.hidden) return;
+    if (!openingActive() || motion.matches || document.hidden) return;
     if (lastFrame) clock += Math.min((now - lastFrame) / 1000, .05);
     lastFrame = now;
     paint(clock);
@@ -167,10 +165,7 @@
     cancelAnimationFrame(frame);
     frame = 0;
     lastFrame = 0;
-    motionButton.hidden = !context || motion.matches;
-    motionButton.textContent = IPOText.t(paused ? "继续动画" : "暂停动画");
-    motionButton.setAttribute("aria-pressed", String(paused));
-    if (context && openingActive() && !paused && !motion.matches && !document.hidden) {
+    if (context && openingActive() && !motion.matches && !document.hidden) {
       frame = requestAnimationFrame(tick);
     }
   }
@@ -209,11 +204,6 @@
     }
     leaving = false;
   });
-  motionButton.addEventListener("click", () => {
-    paused = !paused;
-    syncAnimation();
-  });
-  new MutationObserver(syncAnimation).observe(document.documentElement, {attributeFilter: ["lang"]});
   motion.addEventListener("change", syncAnimation);
   document.addEventListener("visibilitychange", syncAnimation);
   window.addEventListener("hashchange", route);

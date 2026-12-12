@@ -2,8 +2,7 @@
 const IPOText=(()=>{
   const strings={
     "敲钟之后":"After the Bell","以 IPO 首日午间为起点，观察三个收盘时点的收益。":"From IPO midday, trace returns across three market closes.",
-    "登录进入":"Enter the demo","课堂演示 · 无需账号":"Classroom demo · No account needed",
-    "暂停动画":"Pause animation","继续动画":"Resume animation","返回开场":"Back to opening","上市首日 11:30":"Listing day · 11:30",
+    "登录进入":"Enter","返回开场":"Opening","上市首日 11:30":"Listing day · 11:30",
     "对照本案例的三套模型":"Compare models for this case","选择时点，比较每次加入照片或新闻后，中心估计变化了多少。":"Choose a horizon to see how the point estimate changes as photo and news inputs are added.",
     "比较时点":"Comparison horizon","金融基线":"Financial baseline","较上一模型":"Change vs previous model",
     "移除照片":"Remove photo","已移除照片。":"Photo removed.","已移除照片，当前显示仅金融预测。":"Photo removed. Showing the financial baseline.",
@@ -16,11 +15,11 @@ const IPOText=(()=>{
     "上市前新闻（选填）":"Pre-IPO news (optional)","开始分析":"Run analysis","放大照片":"Enlarge photo","照片预览":"Photo preview","关闭照片":"Close photo",
     "可用金融＋照片模型":"Financial + photo model available","补齐金融数据后即可查看收益预测":"Add financial inputs to see a return forecast",
     "请上传照片、粘贴新闻或填写金融数据。":"Upload a photo, paste news or enter financial inputs.",
-    "IPO 午间研究":"IPO Midday Research","午间研究":"Midday Research","FIN3210 课程研究":"FIN3210 Course Research",
-    "敲钟照片和上市前新闻，能改善 IPO 午间的收益预测吗？":"Do listing ceremony photos and pre-IPO news improve midday return forecasts?",
-    "跳到预测工作台":"Skip to forecasting","页面导航":"Page navigation","预测工作台":"Forecast workspace","研究方法":"Methodology",
-    "打开历史案例":"Explore historical cases","录入新案例":"Enter a new case","样本期 2025–2026":"2025–2026 sample","研究样本":"Sample",
-    "家":"IPOs","预测基准":"Reference time","观察时点":"Horizons","分析对象":"Case selection","历史案例":"Historical cases","输入方式":"Input mode",
+    "IPO 午间研究":"IPO Midday Research","午间研究":"Midday Research",
+    "敲钟照片和上市前新闻，能改善 IPO 午间的收益预测吗？":"Can IPO photos and news improve midday forecasts?",
+    "跳到预测工作台":"Skip to forecasting","页面导航":"Page navigation","预测工作台":"Workspace","研究方法":"Methods",
+    "打开历史案例":"Past cases","录入新案例":"New case","样本期 2025–2026":"2025–2026 sample","研究样本":"Sample",
+    "家":"IPOs","预测基准":"Baseline","观察时点":"Horizons","分析对象":"Case selection","历史案例":"Historical cases","输入方式":"Input mode",
     "查找公司":"Find a company","输入简称或股票代码":"Company name or ticker","选择 IPO 公司":"Select an IPO","选一个历史案例":"Choose an example",
     "华润新能源":"CR New Energy","长进光子":"Long Advance Photonics","珈凯生物":"JAKA Biotech",
     "华润新能源上市仪式，参会者在交易所敲钟台两侧列队":"CR New Energy listing ceremony on the exchange floor",
@@ -70,7 +69,7 @@ const IPOText=(()=>{
   }
   function set(language){
     document.documentElement.lang=language;
-    document.title=choice("IPO 午间研究｜FIN3210","IPO Midday Research | FIN3210");
+    document.title=choice("Visual Alpha｜IPO 午间研究","Visual Alpha | IPO Midday Research");
     for(const [node,original,key] of nodes) {
       if(node.nodeType===Node.TEXT_NODE) node.data=original.replace(key,t(key));
       else if(language==="en") node.textContent=t(key);

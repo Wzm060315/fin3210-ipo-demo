@@ -4,28 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="比较 IPO 上市首日午间至三个收盘时点的涨跌方向和收益区间。">
-  <title>IPO 午间研究｜FIN3210</title>
+  <title>Visual Alpha｜IPO 午间研究</title>
   <script>if (!location.hash || location.hash === "#opening") document.documentElement.dataset.view = "opening";</script>
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
   <script defer src="model-data.js"></script>
   <script defer src="finance-data.js"></script>
   <script defer src="forecast.js"></script>
   <script defer src="models/weights.js"></script>
   <script defer src="offline-assets.js"></script>
   <script defer src="input-models.js"></script>
-  <script defer src="language.js?v=8"></script>
-  <script defer src="opening.js?v=1"></script>
+  <script defer src="language.js?v=9"></script>
+  <script defer src="opening.js?v=2"></script>
   <script defer src="app.js?v=7"></script>
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="va" viewBox="0 0 42 26">
+    <path fill="currentColor" d="M0 2h6.5L13 15.6 19.5 2H26L14.6 25h-3.2z"/>
+    <path fill="var(--accent)" d="M17.5 25 28.9 2h3.2L42 25h-6.5L30.3 11.4 24 25z"/>
+  </symbol>
+</svg>
 <noscript>请把演示网页保存到电脑，用 Edge 或 Chrome 打开并启用 JavaScript。</noscript>
 <section id="opening" aria-labelledby="opening-title">
   <header class="opening-header">
-    <span class="opening-brand"><span aria-hidden="true" class="opening-mark"></span>IPO 午间研究 <small>FIN3210</small></span>
-    <div class="opening-controls">
-      <button type="button" id="opening-motion" aria-pressed="false" hidden>暂停动画</button>
-      <div class="language-switch" aria-label="Language"><button type="button" data-language="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" aria-pressed="false">EN</button></div>
-    </div>
+    <span class="wordmark"><svg aria-hidden="true"><use href="#va"/></svg>Visual Alpha</span>
+    <div class="language-switch" aria-label="Language"><button type="button" data-language="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" aria-pressed="false">EN</button></div>
   </header>
   <div class="opening-body">
     <div class="opening-copy">
@@ -33,7 +36,6 @@
       <p>以 IPO 首日午间为起点，观察三个收盘时点的收益。</p>
       <div class="opening-entry">
         <a id="enter-demo" href="#top">登录进入 <span aria-hidden="true">↗</span></a>
-        <small>课堂演示 · 无需账号</small>
       </div>
     </div>
     <figure class="opening-scene">
@@ -46,15 +48,15 @@
 <a class="skip-link" href="#workspace">跳到预测工作台</a>
 <header class="top">
   <div class="shell top-inner">
-    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>IPO 午间研究 <small>FIN3210</small></span></a>
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#va"/></svg>IPO 午间研究</a>
     <nav aria-label="页面导航"><a href="#opening">返回开场</a><a href="#workspace">预测工作台</a><a href="#backtest">研究方法</a><div class="language-switch" aria-label="Language"><button type="button" data-language="zh-CN" aria-pressed="true">中文</button><button type="button" data-language="en" aria-pressed="false">EN</button></div></nav>
   </div>
 </header>
 <main class="shell" id="top">
   <section class="intro" aria-labelledby="page-title">
     <div class="intro-copy">
-      <p class="intro-caption">FIN3210 课程研究</p>
-      <h1 id="page-title" tabindex="-1"><span>IPO</span><br>午间研究</h1>
+      <p class="wordmark">Visual Alpha</p>
+      <h1 id="page-title" tabindex="-1"><span>IPO</span> <b>午间研究</b></h1>
       <p class="intro-question">敲钟照片和上市前新闻，能改善 IPO 午间的收益预测吗？</p>
       <div class="intro-actions">
         <a class="hero-action" href="#workspace" data-open-history>打开历史案例</a>
