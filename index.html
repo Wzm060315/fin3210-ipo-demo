@@ -6,16 +6,16 @@
   <meta name="description" content="比较 IPO 上市首日午间至三个收盘时点的涨跌方向和收益区间。">
   <title>Visual Alpha｜IPO 午间研究</title>
   <script>if (!location.hash || location.hash === "#opening") document.documentElement.dataset.view = "opening";</script>
-  <link rel="stylesheet" href="styles.css?v=10">
-  <script defer src="model-data.js"></script>
+  <link rel="stylesheet" href="styles.css?v=11">
+  <script defer src="model-data.js?v=2"></script>
   <script defer src="finance-data.js"></script>
   <script defer src="forecast.js"></script>
   <script defer src="models/weights.js"></script>
   <script defer src="offline-assets.js"></script>
   <script defer src="input-models.js"></script>
-  <script defer src="language.js?v=10"></script>
+  <script defer src="language.js?v=11"></script>
   <script defer src="opening.js?v=2"></script>
-  <script defer src="app.js?v=7"></script>
+  <script defer src="app.js?v=8"></script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -109,8 +109,8 @@
       <p class="search-status" id="search-status" role="status" hidden></p>
       <div id="history-view">
         <div id="examples" class="examples" aria-label="选一个历史案例"></div>
-        <button id="case-photo-trigger" class="photo-trigger" type="button" data-enlarge="case-image" aria-label="放大照片" hidden><img id="case-image" alt="所选公司的上市仪式照片" decoding="async"></button>
-        <p class="photo-empty" id="photo-empty" hidden>该案例已收录表情分，可直接查看预测。</p>
+        <button id="case-photo-trigger" class="photo-trigger" type="button" data-enlarge="case-image" aria-label="放大照片" hidden></button>
+        <p class="photo-empty" id="photo-empty" role="status" hidden><span id="photo-message"></span> <button id="retry-photo" type="button" class="secondary" hidden>重新加载</button></p>
         <p class="input-detail" id="case-details"></p>
       </div>
       <form id="upload-form" hidden>

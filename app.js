@@ -32,7 +32,8 @@ function element(tag,text,className) {
   if (className) item.className=className;
   return item;
 }
-const historyCases=Object.keys(data.images);
+// Quick picks are independent of the full photo archive.
+const historyCases=["001248.SZ","688635.SH","920165.BJ"];
 for(const company of data.cases) {
   const option=element("option",t(company.name)+" · "+company.id);
   option.dataset.search=company.name+" "+company.id;
@@ -253,6 +254,37 @@ document.querySelectorAll("[data-compare-period]").forEach(button=>button.addEve
   render();
 }));
 $("case-compare").addEventListener("toggle",render);
+function showHistoryPhoto(item, retry=false) {
+  const trigger=$("case-photo-trigger");
+  const src=data.images[item.id];
+  const alt=choice(item.name+"上市仪式",t(item.name)+" listing ceremony");
+  trigger.setAttribute("aria-label",t("放大照片")+" · "+alt);
+  function setState(state) {
+    trigger.dataset.state=state;
+    trigger.hidden=state!=="ready";
+    $("photo-empty").hidden=state==="ready";
+    $("retry-photo").hidden=state!=="error";
+    $("photo-message").textContent=state==="ready"?"":t(state==="error"?"照片加载失败。":"正在加载上市照片…");
+  }
+  if (!retry && trigger.dataset.company===item.id) {
+    if (trigger.firstChild) trigger.firstChild.alt=alt;
+    setState(trigger.dataset.state);
+    return;
+  }
+  trigger.dataset.company=item.id;
+  const photo=new Image();
+  photo.id="case-image";
+  photo.alt=alt;
+  photo.decoding="async";
+  trigger.replaceChildren(photo);
+  setState(src?"loading":"error");
+  if (!src) return;
+  // An earlier company's request may still finish after a new selection.
+  photo.onload=()=>{ if (trigger.firstChild===photo) setState("ready"); };
+  photo.onerror=()=>{ if (trigger.firstChild===photo) setState("error"); };
+  photo.src=src;
+}
+$("retry-photo").addEventListener("click",()=>showHistoryPhoto(current(),true));
 function render() {
   const item=current();
   const usingArchived=mode==="history";
@@ -283,10 +315,7 @@ function render() {
     item.date+" 上市 · "+item.counts[0]+" 张有效照片 · "+item.counts[2]+" 篇新闻 · "+item.part,
     item.date+" listing · "+item.counts[0]+" photo(s) · "+item.counts[2]+" article(s) · "+t(item.part)
   ):"";
-  const image=data.images[item.id];
-  $("case-photo-trigger").hidden=!image;
-  $("photo-empty").hidden=!!image;
-  if (image && $("case-image").getAttribute("src")!==image) $("case-image").setAttribute("src",image);
+  if (usingArchived) showHistoryPhoto(item);
   for(const b of $("examples").children) b.setAttribute("aria-pressed",String(b.dataset.company===item.id));
   document.querySelectorAll("[data-model]").forEach(b=>{
     b.setAttribute("aria-pressed",String(b.dataset.model===model));

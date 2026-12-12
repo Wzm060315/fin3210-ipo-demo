@@ -22,7 +22,7 @@ const IPOText=(()=>{
     "查找公司":"Find a company","输入简称或股票代码":"Company name or ticker","选择 IPO 公司":"Select an IPO","选一个历史案例":"Choose an example",
     "华润新能源":"CR New Energy","长进光子":"Long Advance Photonics","珈凯生物":"JAKA Biotech",
     "华润新能源上市仪式，参会者在交易所敲钟台两侧列队":"CR New Energy listing ceremony on the exchange floor",
-    "所选公司的上市仪式照片":"Listing ceremony for this IPO","该案例已收录表情分，可直接查看预测。":"A photo score is available for this case.",
+    "正在加载上市照片…":"Loading listing photo…","照片加载失败。":"Photo could not load.","重新加载":"Retry",
     "盘中金融数据":"Midday financial inputs","证券简称":"Company name","发行价（元）":"Offer price (CNY)","午间成交价（元）":"Midday price (CNY)",
     "发行总额（元）":"Gross proceeds (CNY)","上市前 5 日大盘涨跌（%）":"Pre-IPO 5-day market return (%)",
     "用照片和新闻自动评分":"Score photographs and news","选择随演示提供的模型文件（.bin）":"Choose the demo model file (.bin)",
@@ -42,7 +42,7 @@ const IPOText=(()=>{
     "偏涨":"Upward","偏跌":"Downward","方向不明":"Inconclusive","持平":"Flat","待计算":"Awaiting inputs","至":"to","实际 ":"Actual ",
     "其他公司 · 手动录入金融数据":"Other company · enter inputs","自定义 IPO":"Custom IPO","没有匹配公司":"No matching companies",
     "照片表情":"Photo expression","新闻语调":"News tone","午间涨跌幅":"Midday return","发行规模 LN":"Log proceeds","上市前 5 日走势":"5-day market return","待输入":"Missing",
-    "训练":"Train","校准":"Calibration","测试":"Test","跨窗口保留":"Boundary holdout","请先填写三项金融因子。":"Enter the financial inputs first.",
+    "训练":"Train","校准":"Calibration","区间校准":"Calibration","测试":"Test","跨窗口保留":"Boundary holdout","请先填写三项金融因子。":"Enter the financial inputs first.",
     "照片请控制在 25 MB 以内。":"Choose a photo smaller than 25 MB.","正在加载模型并计算。首次分析可能稍久。":"Loading models. The first analysis may take a moment.",
     "已用金融因子计算。":"Forecast calculated with financial inputs.","计算完成。":"Forecast complete.","模型文件已就绪。":"Model file ready."
   };
